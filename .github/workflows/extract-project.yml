@@ -1,0 +1,30 @@
+name: Extract RABA Flutter Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          mkdir -p temp
+          unzip -o raba_taxi_delivery_starter-2.zip -d temp
+          cp -a temp/raba_taxi_delivery/. .
+          rm -rf temp
+          rm -f raba_taxi_delivery_starter-2.zip
+
+      - name: Commit Flutter project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract RABA Flutter project" || echo "No changes"
+          git push
