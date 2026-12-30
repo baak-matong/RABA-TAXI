@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+    match /users/{uid} {
+      allow read, create, update: if signedIn() &&
+        (request.auth.uid == uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+    match /drivers/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() &&
+        (request.auth.uid == uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+    match /rides/{rideId} {
+      allow create: if signedIn() &&
+        request.resource.data.riderId == request.auth.uid;
+      allow read: if signedIn() &&
+        (resource.data.riderId == request.auth.uid ||
+         resource.data.driverId == request.auth.uid || isAdmin());
+      // Production: restrict status/driver changes through callable functions.
+      allow update: if signedIn() &&
+        (resource.data.riderId == request.auth.uid ||
+         resource.data.driverId == request.auth.uid || isAdmin());
+    }
+    match /landmarks/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /pricingConfig/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

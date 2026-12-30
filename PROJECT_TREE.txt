@@ -1,0 +1,18 @@
+raba_taxi_delivery/
+├── assets/images/raba_logo.png
+├── docs/firestore-schema.md
+├── functions/
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── src/index.ts
+├── lib/
+│   ├── main.dart
+│   ├── app.dart
+│   └── features/rider/
+│       ├── data/fare_estimator.dart
+│       ├── domain/juba_landmark.dart
+│       ├── domain/vehicle_category.dart
+│       └── presentation/rider_home_screen.dart
+├── firestore.rules
+├── pubspec.yaml
+└── README.md
